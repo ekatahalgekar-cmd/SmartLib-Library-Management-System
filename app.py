@@ -13,13 +13,22 @@ print("Secret key loaded:",bool(app.config["SECRET_KEY"]))
 
 app.secret_key= os.getenv("SECRET_KEY")
 def get_db_connection():
-    conn = mysql.connector.connect(
-        host=os.getenv("DB_HOST"),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
-        )
-    return conn
+    db_config = {
+        "host": os.getenv("DB_HOST"),
+        "port": int(os.getenv("DB_PORT", 3306)),
+        "user": os.getenv("DB_USER"),
+        "password": os.getenv("DB_PASSWORD"),
+        "database": os.getenv("DB_NAME")
+    }
+
+    ssl_ca = os.getenv("DB_SSL_CA")
+
+    if ssl_ca:
+        db_config["ssl_ca"] = ssl_ca
+        db_config["ssl_verify_cert"] = True
+        db_config["ssl_verify_identity"] = True
+
+    return mysql.connector.connect(**db_config)
 @app.context_processor
 def inject_theme():
     return {
